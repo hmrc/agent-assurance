@@ -17,6 +17,7 @@
 package uk.gov.hmrc.agentassurance.repositories
 
 import com.google.inject.ImplementedBy
+import org.apache.pekko.Done
 import org.mongodb.scala.model.Aggregates.filter
 import org.mongodb.scala.model.Aggregates.limit
 import org.mongodb.scala.model.Aggregates.skip
@@ -25,6 +26,7 @@ import org.mongodb.scala.model.Filters.equal
 import org.mongodb.scala.model.Indexes.ascending
 import org.mongodb.scala.model.IndexModel
 import org.mongodb.scala.model.ReplaceOptions
+import play.api.Logging
 import uk.gov.hmrc.agentassurance.models.Property
 import uk.gov.hmrc.mongo.MongoComponent
 import uk.gov.hmrc.mongo.play.json.PlayMongoRepository
@@ -61,7 +63,8 @@ extends PlayMongoRepository[Property](
     IndexModel(ascending("key"))
   )
 )
-with PropertiesRepository:
+with PropertiesRepository
+with Logging:
 
   override lazy val requiresTtlIndex: Boolean = false
 
@@ -115,5 +118,16 @@ with PropertiesRepository:
       .deleteOne(and(equal("key", property.key), equal("value", property.value)))
       .toFuture()
       .map(_ => ())
+
+  private def extractMaaListFromRepository: Future[Done] =
+    collection
+      .find(equal("key", "manually-assured"))
+      .toFuture()
+      .map(_.map(_.value))
+      .map: maaList =>
+        logger.warn(s"Extract: ${maaList.mkString(",")}")
+        Done
+
+  extractMaaListFromRepository
 
 end PropertiesRepositoryImpl
