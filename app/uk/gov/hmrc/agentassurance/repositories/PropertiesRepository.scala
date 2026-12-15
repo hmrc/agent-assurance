@@ -17,7 +17,6 @@
 package uk.gov.hmrc.agentassurance.repositories
 
 import com.google.inject.ImplementedBy
-import org.apache.pekko.Done
 import org.mongodb.scala.model.Aggregates.filter
 import org.mongodb.scala.model.Aggregates.limit
 import org.mongodb.scala.model.Aggregates.skip
@@ -118,16 +117,5 @@ with Logging:
       .deleteOne(and(equal("key", property.key), equal("value", property.value)))
       .toFuture()
       .map(_ => ())
-
-  private def extractMaaListFromRepository: Future[Done] =
-    collection
-      .find(equal("key", "manually-assured"))
-      .toFuture()
-      .map(_.map(_.value))
-      .map: maaList =>
-        logger.warn(s"Extract: ${maaList.mkString(",")}")
-        Done
-
-  extractMaaListFromRepository
 
 end PropertiesRepositoryImpl
