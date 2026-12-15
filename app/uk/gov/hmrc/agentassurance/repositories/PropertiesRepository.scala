@@ -49,6 +49,8 @@ trait PropertiesRepository:
 
   def deleteProperty(property: Property): Future[Unit]
 
+  def deletePropertiesByKey(key: String): Future[Long]
+
 end PropertiesRepository
 
 @Singleton
@@ -115,5 +117,11 @@ with PropertiesRepository:
       .deleteOne(and(equal("key", property.key), equal("value", property.value)))
       .toFuture()
       .map(_ => ())
+
+  override def deletePropertiesByKey(key: String): Future[Long] =
+    collection
+      .deleteMany(equal("key", key))
+      .toFuture()
+      .map(_.getDeletedCount)
 
 end PropertiesRepositoryImpl
