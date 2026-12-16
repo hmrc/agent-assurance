@@ -22,8 +22,6 @@ import uk.gov.hmrc.agentassurance.models.Property
 import uk.gov.hmrc.agentassurance.repositories.PropertiesRepository
 import uk.gov.hmrc.agentassurance.util.toFuture
 
-import scala.concurrent.Future
-
 trait MockPropertiesRepository
 extends MockFactory { this: TestSuite =>
 
@@ -34,11 +32,5 @@ extends MockFactory { this: TestSuite =>
       .propertyExists(_: Property))
       .expects(property)
       .returning(toFuture(response))
-
-  def mockDeletePropertiesByKey(key: String)(response: Future[Long]) =
-    (mockPropertiesRepository
-      .deletePropertiesByKey(_: String))
-      .expects(key)
-      .returning(response)
 
 }
