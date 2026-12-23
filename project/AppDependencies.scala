@@ -2,7 +2,7 @@ import sbt.*
 
 object AppDependencies {
 
-  private val mongoVer: String = "2.14.0"
+  private val mongoVer: String = "2.15.0"
   private val bootstrapVer: String = "10.10.0"
   private val playVer: String = "play-30"
 
